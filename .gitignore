@@ -1,0 +1,16 @@
+.gradle/
+.gradle-home
+.android-sdk
+.kotlin/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+server/node_modules/
+server/.wrangler/
+.wrangler/
+*.xls
+*.xlsx

@@ -1,0 +1,17 @@
+name = "alarmclock-schedule"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+
+[[kv_namespaces]]
+binding = "SCHEDULE_KV"
+id = "2c4de92b7acd4645b192ef56908dfee9"
+
+[[r2_buckets]]
+binding = "SCHEDULE_R2"
+bucket_name = "alarmclock-schedules"
+
+[[routes]]
+pattern = "alarm.jorinedu.top"
+custom_domain = true

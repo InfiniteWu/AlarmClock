@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+        参考示范图：浅蓝底线性闹钟。
+        结构：大圆形表盘 + 12 条刻度 + 指针 + 顶部胶囊挂环 + 左上/右上两只圆罩铃铛（藏在表盘后）
+        + 底部两只短支脚。铃铛只保留圆罩轮廓，不做完整钟形裙边；表盘内填淡蓝白以遮住铃铛内侧。
+    -->
+
+    <!-- 左上、右上铃铛：简单圆罩，绘制在表盘之后 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.2"
+        android:pathData="M37.8,31.6 A7.5,7.5 0 1,0 37.8,46.6 A7.5,7.5 0 1,0 37.8,31.6 Z" />
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.2"
+        android:pathData="M70.2,31.6 A7.5,7.5 0 1,0 70.2,46.6 A7.5,7.5 0 1,0 70.2,31.6 Z" />
+
+    <!-- 表盘底色：遮住铃铛内侧弧线 -->
+    <path
+        android:fillColor="#EBF6FE"
+        android:pathData="M54,35 A24.6,24.6 0 1,0 54,84.2 A24.6,24.6 0 1,0 54,35 Z" />
+
+    <!-- 表盘外圈 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.2"
+        android:pathData="M54,35 A24.6,24.6 0 1,0 54,84.2 A24.6,24.6 0 1,0 54,35 Z" />
+
+    <!-- 12 条小时刻度 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M54.00,43.36 L54.00,38.44 M62.12,45.54 L64.58,41.28 M68.06,51.48 L72.32,49.02 M70.24,59.60 L75.16,59.60 M68.06,67.72 L72.32,70.18 M62.12,73.66 L64.58,77.92 M54.00,75.84 L54.00,80.76 M45.88,73.66 L43.42,77.92 M39.94,67.72 L35.68,70.18 M37.76,59.60 L32.84,59.60 M39.94,51.48 L35.68,49.02 M45.88,45.54 L43.42,41.28" />
+
+    <!-- 指针 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,59.6 L54,49.5" />
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,59.6 L65.5,54.0" />
+
+    <!-- 中心轴环 -->
+    <path
+        android:fillColor="#EBF6FE"
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="2.4"
+        android:pathData="M54,56.7 A2.9,2.9 0 1,0 54,62.5 A2.9,2.9 0 1,0 54,56.7 Z" />
+
+    <!-- 顶部连接杆与胶囊挂环 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,28.5 L54,35.0" />
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="2.7"
+        android:pathData="M51.0,22.6 L57.0,22.6 A3.6,3.6 0 0,1 57.0,29.8 L51.0,29.8 A3.6,3.6 0 0,1 51.0,22.6 Z" />
+
+    <!-- 底部两只短支脚 -->
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.1"
+        android:strokeLineCap="round"
+        android:pathData="M37.54,77.6 L32.89,85.35" />
+    <path
+        android:strokeColor="#2F6FA8"
+        android:strokeWidth="3.1"
+        android:strokeLineCap="round"
+        android:pathData="M70.46,77.6 L75.11,85.35" />
+</vector>
