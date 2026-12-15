@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- 仅 debug 构建可用的测试入口；release 包不包含，不出现在用户 UI -->
+        <receiver
+            android:name=".debug.DebugTestReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="top.jorinedu.alarmclock.DEBUG_TEST_ALARM" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
