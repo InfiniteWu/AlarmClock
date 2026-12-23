@@ -41,29 +41,50 @@ object NotificationHelper {
         nm.createNotificationChannel(missed)
     }
 
-    private fun activityPendingIntent(context: Context, occ: ScheduledOccurrence): PendingIntent {
+    private fun activityPendingIntent(
+        context: Context,
+        occurrenceId: String,
+        registrationId: String?,
+    ): PendingIntent {
         val intent = Intent(context, AlarmActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_OCCURRENCE_ID, occ.occurrenceId)
-            putExtra(EXTRA_REGISTRATION_ID, occ.registrationId)
+            putExtra(EXTRA_OCCURRENCE_ID, occurrenceId)
+            putExtra(EXTRA_REGISTRATION_ID, registrationId)
         }
         return PendingIntent.getActivity(
             context,
-            regRequestCode(occ.registrationId),
+            regRequestCode(registrationId ?: occurrenceId),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
-    fun buildPreparingNotification(context: Context): Notification {
-        return NotificationCompat.Builder(context, CHANNEL_ALARM)
+    private fun activityPendingIntent(context: Context, occ: ScheduledOccurrence): PendingIntent =
+        activityPendingIntent(context, occ.occurrenceId, occ.registrationId)
+
+    fun buildPreparingNotification(
+        context: Context,
+        occurrenceId: String? = null,
+        registrationId: String? = null,
+    ): Notification {
+        val builder = NotificationCompat.Builder(context, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification_alarm)
             .setContentTitle("闹钟")
             .setContentText("正在准备响铃…")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setSound(null)
             .setOngoing(true)
-            .build()
+        if (occurrenceId != null) {
+            // 起始通知也携带 fullScreenIntent：锁屏/息屏时由系统直接拉起响铃页，
+            // 避免部分 ROM 只在通知首次发布时评估全屏 Intent。
+            val fullScreen = activityPendingIntent(context, occurrenceId, registrationId)
+            builder
+                .setFullScreenIntent(fullScreen, true)
+                .setContentIntent(fullScreen)
+        }
+        return builder.build()
     }
 
     fun buildAlarmNotification(context: Context, occ: ScheduledOccurrence): Notification {

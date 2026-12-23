@@ -4,7 +4,7 @@
 | --- | --- |
 | 版本 | 0.2.6（实现修订） |
 | 日期 | 2026-12-15 |
-| 状态 | 已实现；Redmi Note 8（API 30）与 Xiaomi 12X（API 33 / HyperOS）核心链路已验证；锁屏全屏/Doze/重启/API 34+ 待验证 |
+| 状态 | 已实现；Redmi Note 8（API 30）与 Xiaomi 12X（API 33 / HyperOS）核心链路已验证；12X 安全锁屏/息屏响铃已验证；Doze/重启/API 34+ 待验证 |
 | 关联文档 | [排班数据格式](SCHEDULE_FORMAT.md) · [任务拆分](TASKS.md) · [验证记录](SPIKE.md) |
 | 目标平台 | Android 10+（minSdk 29），targetSdk 36 |
 | 服务端 | Cloudflare Workers + KV + R2 |
@@ -969,8 +969,8 @@ AlarmActivity（锁屏显示 / 点亮屏幕）
 
 ### 7.3 Activity
 
-- `setShowWhenLocked(true)`、`setTurnScreenOn(true)`（API 27+）
-- `KeyguardManager.requestDismissKeyguard()`（API 26+）
+- `setShowWhenLocked(true)`、`setTurnScreenOn(true)`（API 27+），兼容旧 ROM 同时加 `FLAG_SHOW_WHEN_LOCKED | FLAG_TURN_SCREEN_ON`
+- **不要调用 `KeyguardManager.requestDismissKeyguard()`**：在安全锁屏（PIN/图案/密码）上会弹出系统解锁凭证界面盖住响铃页，导致每次都必须先解锁才能看到闹钟；`showWhenLocked` 已足够直接显示在锁屏之上
 - `singleTask`/`singleTop`，避免多个响铃界面叠加
 - 大字号、强对比、单手可操作；半睡半醒也能点中
 - 可选功能：数学题、长按关闭、翻转静音、音量键稍后
@@ -1582,7 +1582,7 @@ filesDir/
 | 排班表部分更新 | 不覆盖其他月份；baseRevision 冲突被拒 |
 | 小米后台清理 | 能识别计划丢失并提示 |
 | 跨年 2026-12-31 4班 `中` | 2026-12-31 20:45 响；2027-01-01 `夜` 不单独设闹钟 |
-| Xiaomi 12X / Android 13 / HyperOS | `POST_NOTIFICATIONS`、`USE_EXACT_ALARM`、后台冷启动响铃、全屏通知拉起 `AlarmActivity` + `ACTION_PROMOTE` 进入前台已验证；锁屏全屏/Doze/重启待用户在场时验证 |
+| Xiaomi 12X / Android 13 / HyperOS | `POST_NOTIFICATIONS`、`USE_EXACT_ALARM`、后台冷启动响铃、全屏通知拉起 `AlarmActivity` + `ACTION_PROMOTE` 进入前台已验证；安全锁屏（亮屏锁屏与息屏）响铃页直接覆盖锁屏并可在不解锁时关闭已验证；Doze/重启待验证 |
 | API 34+（待补设备） | `USE_FULL_SCREEN_INTENT` 可关闭降级、`mediaPlayback` FGS 合法启动与结束通过 |
 
 ### 13.4 精确闹钟 Spike（编码早期必做）

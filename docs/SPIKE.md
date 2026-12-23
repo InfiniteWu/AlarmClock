@@ -4,15 +4,15 @@
 > - Redmi Note 8（`ginkgo`，MIUI 12.5 / Android 11 / API 30 / arm64-v8a）
 > - Xiaomi 12X（`psyche` / 2112123AC，HyperOS OS1.0 V816 / Android 13 / API 33）
 >
-> 日期：2026-12-15
-> 说明：按要求未主动锁屏/重启设备；锁屏全屏、首次解锁、Doze 与 API 34+ 权限矩阵仍待后续验证。
+> 日期：2026-12-15；锁屏修复补充：2026-12-23
+> 说明：2026-12-23 经用户在场授权，在 12X 安全锁屏上完成亮屏锁屏与息屏测试闹钟验证；重启、首次解锁、Doze 与 API 34+ 权限矩阵仍待后续验证。
 
 ## 构建与自动化测试
 
 | 项目 | 结果 |
 | --- | --- |
 | `./gradlew :app:assembleDebug` | 通过 |
-| `./gradlew :app:assembleRelease`（R8 + 资源压缩，当前未配置 release 签名） | 通过 |
+| `./gradlew :app:assembleRelease`（R8 + 资源压缩，外部 release 签名） | 通过 |
 | `./gradlew :app:testDebugUnitTest` | 11 个用例全部通过 |
 | 服务端 `npm test` | 5 个用例全部通过 |
 | 服务端部署 | `wrangler deploy` 成功，绑定 `alarm.jorinedu.top` |
@@ -70,6 +70,21 @@
   3. 兜底链路不依赖特定类型：`startForeground` 抛异常或静默失败时仍单独发全屏闹钟通知；`AlarmActivity` 可见后发送 `ACTION_PROMOTE` 让服务合法进入前台；`stopRinging()` 无论是否曾进入前台都会取消 `NOTIF_ID_ALARM`。
 - API 34+ 仍缺真机：需验证 `USE_FULL_SCREEN_INTENT` 被用户关闭后的降级、`mediaPlayback` FGS 从精确闹钟广播启动的合法性与通知显示。
 
+## 锁屏响铃修复验证（2026-12-23，Xiaomi 12X / Android 13 / HyperOS / API 33）
+
+- 问题现象：闹钟在锁屏状态响起时，响铃页无法直接弹出，被系统锁屏界面阻挡，每次都必须先解锁才能显示（并非仅重启后首次解锁前）。
+- 根因：`AlarmActivity.onCreate()` 调用了 `KeyguardManager.requestDismissKeyguard(this, null)`；在设置了 PIN/图案/密码的安全锁屏上，该调用会弹出系统解锁凭证界面/要求验证身份，盖住响铃页，导致必须解锁。另起始“正在准备响铃”通知未携带 `fullScreenIntent`，部分 ROM 只在通知首次发布时评估全屏 Intent。
+- 修复（v0.2）：
+  - 删除 `requestDismissKeyguard()` 调用，仅用 `setShowWhenLocked(true)` + `setTurnScreenOn(true)`（并兼容性添加 `FLAG_SHOW_WHEN_LOCKED | FLAG_TURN_SCREEN_ON | FLAG_KEEP_SCREEN_ON`）让响铃页直接覆盖锁屏，不解锁即可操作关闭/稍后。
+  - `buildPreparingNotification()` 从一开始就携带 `fullScreenIntent` 与 `contentIntent`，避免首次通知不带全屏 Intent 导致锁屏下不拉起。
+  - 设置页小米建议文案明确提示允许「锁屏显示」和「后台弹出界面」。
+- 真机验证（设备安全锁屏 `isSecure=true`，`MIUIOP` 中锁屏显示/后台弹出界面均为 allow）：
+  - 亮屏锁屏：1 分钟 debug 测试闹钟到点 → `KeyguardServiceDelegate showing=true`、`showingAndNotOccluded=true`、`mKeyguardOccluded=true`、`mCurrentFocus` 为 `AlarmActivity`、无 Bouncer；截图确认响铃页直接显示在锁屏上（12:40 界面）。不解锁点击「关闭闹钟」→ 状态 `DISMISSED`、服务停止、通知移除（`NotificationManager` 中 id=1001 计数 0），回到锁屏。
+  - 息屏锁屏：`mWakefulness=Dozing` 状态下到点 → 自动点亮唤醒为 `Awake`，`AlarmActivity` 直接覆盖安全锁屏并聚焦；不解锁点击关闭成功，回到锁屏。
+  - 测试后状态：13 个未来排班精确闹钟仍在；`RINGING`/`SNOOZED`/待触发 debug 闹钟均为 0；`screen_off_timeout=600000` 未变；设备停在锁屏，由用户自行解锁。
+  - 说明：本次锁屏实测时因重装包尚未重新授予 `POST_NOTIFICATIONS`，实际由 `AlarmReceiver` 直接 `startActivity` 拉起 `AlarmActivity`（MIUI 后台弹出界面已允许）；测试后已用 `pm grant` 恢复通知权限。全屏通知路径此前已在 12X 解锁状态验证，v0.2 又为起始通知补充了 `fullScreenIntent`；锁屏下“仅靠全屏通知”拉起路径待下次关闭直接启动入口时补测。
+- 待补：Redmi Note 8 锁屏响铃、重启后首次解锁前的限制、真正 Doze（非仅息屏）、API 34+ 全屏通知权限被关闭时的降级。
+
 ## UI / 图标改版验证（12X）
 
 - 品牌色改为**淡蓝**（`#3F86C9` 主色、淡蓝容器、浅色背景；无绿色品牌色）；`AlarmActivity` 同步改为深蓝黑底 + 淡蓝强调。
@@ -85,15 +100,15 @@
 
 ## 已知未覆盖 / 后续
 
-- **锁屏全屏响铃**：按要求未主动锁屏；12X 亮屏解锁状态下已通过 full-screen intent/通知拉起 `AlarmActivity`，锁屏场景仍需用户在场时验证。
-- **Doze**：屏幕亮着时 `dumpsys deviceidle force-idle` 停在 INACTIVE；未锁屏无法完成真正 Doze 测试。
+- **锁屏全屏响铃**：2026-12-23 已在 12X（API 33 / HyperOS，安全锁屏）验证亮屏锁屏与息屏两种场景均直接显示 `AlarmActivity` 且无需解锁即可关闭（v0.2 修复）；Redmi Note 8 锁屏场景仍待验证。
+- **Doze**：屏幕亮着时 `dumpsys deviceidle force-idle` 停在 INACTIVE；仍未完成真正 Doze 测试（息屏不等于 Doze）。
 - **重启后重建 / 首次解锁**：未重启设备（会要求密码）；`BOOT_COMPLETED`/`USER_UNLOCKED` 广播代码已实现并记录，但真机重启验证待后续。
 - **API 34+**：`USE_FULL_SCREEN_INTENT` 可关闭降级、`mediaPlayback` FGS 合法性/行为仍缺设备验证。
 - **通知动作**：12X 通知栏展开后的「关闭/稍后」按钮点击需 UI 走查补充。
 - **电池与后台资源测试**：M5-11 的 24h/72h 对照测试未做。
-- **release 签名**：当前 `assembleRelease` 可构建但未配置正式签名（需 `~/.alarmclock/release.properties`）。
+- **release 签名**：已配置 `~/.alarmclock/release.properties` + keystore；v0.2 使用同一 release 密钥签名，可覆盖安装 v0.1/debug（同一签名）。
 
 ## 设备恢复记录
 
 - Redmi Note 8：`screen_off_timeout` 已恢复为 60000。
-- Xiaomi 12X：`screen_off_timeout` 已恢复为 600000；班组恢复 1班；13 个排班闹钟已重新注册；state 无 `RINGING`/`SNOOZED` 活跃项；无待触发 debug 闹钟。
+- Xiaomi 12X：`screen_off_timeout` 已恢复为 600000；班组 1班；13 个排班闹钟已注册。2026-12-23 修复验证后已安装 release v0.2（versionCode 2），重装导致数据重置为默认 1班并已重建 13 个排班闹钟；已恢复 `POST_NOTIFICATIONS` 并确认 `USE_FULL_SCREEN_INTENT`/`USE_EXACT_ALARM` 为已授予；设备停在安全锁屏，等待用户解锁，解锁后建议在权限设置中确认小米「自启动」仍为允许。

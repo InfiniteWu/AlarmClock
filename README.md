@@ -7,7 +7,7 @@
 
 ## 当前状态
 
-实现阶段（2026-12-15）：Android app（单模块）与服务端 Worker 已实现，已部署到 `https://alarm.jorinedu.top`；Redmi Note 8（API 30）真机验证完成；Xiaomi 12X（Android 13 / HyperOS / API 33）核心链路（含后台冷启动响铃与前台服务提升）已验证；UI/图标已改版为淡蓝品牌色。锁屏全屏、Doze、重启与 API 34+ 仍待验证。
+实现阶段（2026-12-15，锁屏修复 2026-12-23）：Android app（单模块）与服务端 Worker 已实现，已部署到 `https://alarm.jorinedu.top`；Redmi Note 8（API 30）真机验证完成；Xiaomi 12X（Android 13 / HyperOS / API 33）核心链路（含后台冷启动响铃、前台服务提升、安全锁屏/息屏直接显示响铃页）已验证；UI/图标已改版为淡蓝品牌色。Doze、重启与 API 34+ 仍待验证。
 
 - [架构设计 0.2.5](docs/ARCHITECTURE.md)
 - [排班数据格式 0.2.5](docs/SCHEDULE_FORMAT.md)
@@ -44,10 +44,9 @@ node scripts/seed.js
 
 ### 后续验证与发布
 
-- 锁屏全屏响铃、Doze、重启后首次解锁重建（本次按要求未主动锁屏/重启；待用户在场时验证）
+- 锁屏响铃已在 12X 安全锁屏（亮屏锁屏 + 息屏）验证通过（v0.2 修复 `requestDismissKeyguard` 误用）；Doze 与重启后首次解锁重建仍待验证
 - Xiaomi 12X 通知动作展开/点击走查；电池与后台资源 24h/72h 对照测试
 - API 34+：`USE_FULL_SCREEN_INTENT` 可关闭降级、`mediaPlayback` FGS 合法性/行为（仍缺设备）
-- release 正式签名（当前 `assembleRelease` 可构建但未配置签名）
 
 0.2 的关键修订：
 
@@ -104,7 +103,7 @@ node scripts/seed.js
 
 - 响铃 FGS 类型统一为 **`mediaPlayback`**（`FOREGROUND_SERVICE_MEDIA_PLAYBACK`），移除 `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`；API 33 HyperOS 拒绝后台 `startForeground` 的根因是 ROM 后台限制，与类型无关；兜底方案为「高优先级全屏通知 → `AlarmActivity` → `ACTION_PROMOTE` 提升服务为前台」，并始终保留普通通知与停止时取消通知
 - UI 改版：淡蓝品牌色、新自适应闹钟矢量图标（双铃 + 双支脚与表盘相连）、单色通知图标、CRAP 走查、普通 UI 隐藏开发/测试信息（debug 构建保留 adb 测试接收器）
-- 12X（API 33 / HyperOS）核心响铃链路、通知权限、后台冷启动与关闭验证通过；锁屏全屏/Doze/重启/API34+ 仍未验证，详见 `docs/SPIKE.md`
+- 12X（API 33 / HyperOS）核心响铃链路、通知权限、后台冷启动、安全锁屏/息屏响铃验证通过；Doze/重启/API34+ 仍未验证，详见 `docs/SPIKE.md`
 - 年界缺数据可推断，表内 `中/夜` 矛盾标记 `DATA_INVALID` 不自动生成
 - KV 发布明确单管理员/单发布流程，`baseRevision` 不是原子 CAS
 - M5-11 细化电池测试对照条件（batterystats reset、24h/72h、记录触发次数等）

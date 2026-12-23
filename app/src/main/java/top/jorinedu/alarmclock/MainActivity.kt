@@ -939,7 +939,7 @@ private fun SettingsScreen(container: AppContainer, state: AppUiState, requestNo
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "在手机管家中允许自启动、后台弹出界面、锁屏显示，并将省电策略设为无限制，闹钟更稳定。",
+                "锁屏响铃需要允许「锁屏显示」和「后台弹出界面」；同时允许自启动，并将省电策略设为无限制，闹钟更稳定。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

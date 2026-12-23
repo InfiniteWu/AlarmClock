@@ -77,7 +77,7 @@ class AlarmService : Service() {
             ACTION_PROMOTE -> {
                 // 由可见的 AlarmActivity 触发：此时应用在前台，允许把已运行的服务提升为前台服务
                 try {
-                    startForegroundCompat(NotificationHelper.buildPreparingNotification(this))
+                    startForegroundCompat(NotificationHelper.buildPreparingNotification(this, occurrenceId, registrationId))
                 } catch (e: Exception) {
                     android.util.Log.w(TAG, "promote startForeground failed", e)
                 }
@@ -98,7 +98,7 @@ class AlarmService : Service() {
             return START_NOT_STICKY
         }
         // 响铃入口：先尽快进入前台，再异步校验/播放
-        startForegroundCompat(NotificationHelper.buildPreparingNotification(this))
+        startForegroundCompat(NotificationHelper.buildPreparingNotification(this, occurrenceId, registrationId))
         if (occurrenceId == null) {
             stopRinging()
             return START_NOT_STICKY

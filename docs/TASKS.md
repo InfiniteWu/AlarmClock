@@ -1,7 +1,7 @@
 # AlarmClock 任务拆分
 
 > 版本：0.2.5（评审修订）
-> 状态：开发中 —— Redmi Note 8（API 30）与 Xiaomi 12X（API 33 / HyperOS）核心链路已验证；UI/图标已改版为淡蓝；待锁屏全屏、Doze、重启、API 34+ 验证与发布签名。
+> 状态：开发中 —— Redmi Note 8（API 30）与 Xiaomi 12X（API 33 / HyperOS）核心链路已验证；UI/图标已改版为淡蓝；12X 安全锁屏响铃已验证；待 Doze、重启、API 34+ 验证。
 > 关联：[架构设计](ARCHITECTURE.md) · [排班数据格式](SCHEDULE_FORMAT.md) · [验证记录](SPIKE.md)
 >
 > **实施进度**：M0 完成（骨架 + Spike）；M1 完成并已部署 `alarm.jorinedu.top`（KV/R2/管理页/解析/发布/回滚/种子数据）；M2 完成（模型/排班数据/班次块/计划/存储/排班/月历/设置/首页）；M3 完成 Redmi 可验证部分（调度事务/Receiver/Service/Activity/RingRecovery/Reconciler/权限/健康度/OEM 引导），12X API 33 后台冷启动与 FGS 提升已验证，锁屏/Doze/重启待补测；M4 完成（同步/WorkManager 12h/维护 24h/ETag/304/多年度/更新通知）；M5 部分完成（自定义循环、设置、淡蓝 UI/图标改版、CRAP 走查、debug-only 测试入口；电池测试待做、API 34+ 待测）；M6 未做（可选）。详见 [SPIKE.md](SPIKE.md)。
@@ -297,7 +297,7 @@
   - 验收：API 30/33 与 API 34+ 两条路径分别通过；锁屏也能响；切换应用/熄屏音频继续；WakeLock 无泄漏且与 10 分钟上限一致
 
 - [ ] **M3-07 AlarmActivity**
-  - `setShowWhenLocked` / `setTurnScreenOn` / `requestDismissKeyguard`
+  - `setShowWhenLocked` / `setTurnScreenOn`（禁止调用 `requestDismissKeyguard`，安全锁屏上会弹出解锁凭证界面遮挡响铃页）
   - 关闭/稍后；大按钮；无响应超时
   - 验收：锁屏全屏显示；关闭后停止响铃
 

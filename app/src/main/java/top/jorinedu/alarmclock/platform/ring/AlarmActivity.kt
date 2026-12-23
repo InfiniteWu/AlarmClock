@@ -1,6 +1,5 @@
 package top.jorinedu.alarmclock.platform.ring
 
-import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -53,16 +52,7 @@ import java.time.format.DateTimeFormatter
 class AlarmActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-        }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        try {
-            val km = getSystemService(KeyguardManager::class.java)
-            km.requestDismissKeyguard(this, null)
-        } catch (_: Exception) {
-        }
+        applyLockScreenPresentation()
         val occurrenceId = intent?.getStringExtra(EXTRA_OCCURRENCE_ID)
         val registrationId = intent?.getStringExtra(EXTRA_REGISTRATION_ID)
         if (occurrenceId != null) {
@@ -99,6 +89,26 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        applyLockScreenPresentation()
+    }
+
+    /**
+     * 直接覆盖在锁屏之上显示，不要调用 KeyguardManager.requestDismissKeyguard()：
+     * 在设置了 PIN/图案/密码的安全锁屏上，它会弹出系统解锁凭证界面盖住响铃页，
+     * 用户必须先解锁才能看到闹钟。showWhenLocked + turnScreenOn 可让响铃页直接显示在锁屏上，
+     * 关闭/稍后按钮也无需解锁即可操作。
+     */
+    private fun applyLockScreenPresentation() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+        )
     }
 }
 
